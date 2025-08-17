@@ -1,4 +1,4 @@
-import { Shader } from '~/interfaces/Renderer';
+import type { Shader } from '~/interfaces/Renderer';
 
 const GRAIN_SHADER: Shader = {
   uniforms: {

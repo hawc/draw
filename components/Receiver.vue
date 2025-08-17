@@ -1,25 +1,33 @@
 <template>
   <div>
     <div v-if="mounted">
-      <MicrophoneInput v-if="useAudio && populated" />
-      <Sender :use-external="useExternal" :controllers="defaults">
-        <label for="useExternal" class="checkboxLabel">
+      <MicrophoneInput v-if="useAudio" />
+      <Sender :use-external="useExternal">
+        <label
+          for="useExternal"
+          class="checkboxLabel"
+        >
           <input
             id="useExternal"
             type="checkbox"
             @change="useExternal = !useExternal"
           />
-          {{ getTranslation('useExternal') }}
+          {{ getTranslation("useExternal") }}
         </label>
-        <label for="useAudio" class="checkboxLabel">
-          <input id="useAudio" type="checkbox" @change="useAudio = !useAudio" />
-          {{ getTranslation('useAudio') }}
+        <label
+          for="useAudio"
+          class="checkboxLabel"
+        >
+          <input
+            id="useAudio"
+            type="checkbox"
+            @change="useAudio = !useAudio"
+          />
+          {{ getTranslation("useAudio") }}
         </label>
         <div v-if="useExternal">
           <PeerClient
             :page="page"
-            :settings="settings"
-            :options-setter="SET_OPTIONS"
             @message="setMessage"
           />
         </div>
@@ -29,52 +37,55 @@
 </template>
 
 <script lang="ts">
-  import Vue from 'vue';
-  import { mapMutations, mapActions, mapState } from 'vuex';
-  import PeerClient from '@/components/PeerClient.vue';
-  import MicrophoneInput from '@/components/MicrophoneInput.vue';
-  import Sender from '@/components/Sender.vue';
-  import { getTranslation } from '@/static/translations';
+import { mapStores } from 'pinia';
+import { defineComponent } from 'vue';
+import MicrophoneInput from './MicrophoneInput.vue';
+import PeerClient from './PeerClient.vue';
+import Sender from './Sender.vue';
+import { getTranslation } from '~/utils/translations';
+import { useAppStore } from '~/stores/app';
 
-  export default Vue.extend({
-    components: {
-      MicrophoneInput,
-      Sender,
-      PeerClient,
+export default defineComponent({
+  components: {
+    MicrophoneInput,
+    Sender,
+    PeerClient,
+  },
+  props: {
+    page: {
+      type: String,
+      required: true,
     },
-    props: {
-      page: {
-        type: String,
-        required: true,
-      },
+  },
+  data(): {
+    useExternal: boolean;
+    useAudio: boolean;
+    peerID: string;
+    mounted: boolean;
+  } {
+    return {
+      useExternal: false,
+      useAudio: false,
+      peerID: '',
+      mounted: false,
+    };
+  },
+  computed: {
+    ...mapStores(useAppStore),
+  },
+  async beforeMount() {
+    const defaults = await import(`~/assets/${this.page}/defaults.ts`).then(
+      (defaultsImport) => defaultsImport.defaults,
+    );
+    this.appStore.POPULATE_STORE(defaults);
+    this.mounted = true;
+    this.$emit('ready');
+  },
+  methods: {
+    getTranslation,
+    setMessage(message: string): void {
+      this.peerID = message;
     },
-    data() {
-      return {
-        useExternal: false,
-        useAudio: false,
-        peerID: '',
-        mounted: false,
-        defaults: null,
-      };
-    },
-    computed: {
-      ...mapState(['populated', 'settings']),
-    },
-    async beforeMount() {
-      this.defaults = await import(`~/assets/${this.page}/defaults`).then(
-        (defaultsImport) => defaultsImport.defaults,
-      );
-      this.POPULATE_STORE(this.defaults);
-      this.mounted = true;
-      this.$emit('ready');
-    },
-    methods: {
-      ...mapMutations(['POPULATE_STORE']),
-      ...mapActions(['SET_OPTIONS']),
-      getTranslation,
-      setMessage(message: string): void {
-        this.peerID = message;
-      },
-    },
-  });
+  },
+});
 </script>

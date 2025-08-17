@@ -1,4 +1,4 @@
-import { ControllerSettings } from '~/interfaces/Controller';
+import type { ControllerSettings } from '~/interfaces/Controller';
 
 const defaults: ControllerSettings = {
   width: {

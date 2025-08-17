@@ -1,5 +1,5 @@
 import colorscale from 'colormap/colorScale';
-import { ControllerSettings } from '~/interfaces/Controller';
+import type { ControllerSettings } from '~/interfaces/Controller';
 const colors = Object.keys(colorscale);
 const shades = 40;
 

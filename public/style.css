@@ -17,7 +17,7 @@ body {
   width: 100vw;
   height: 100vh;
   position: relative;
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   text-align: center;
   font-size: 20px;
   overflow: scroll;
@@ -112,8 +112,8 @@ canvas {
 }
 body > canvas,
 .skyCanvas {
-  width: MAX(100vw, 100vh) !important;
-  height: MAX(100vw, 100vh) !important;
+  width: max(100vw, 100vh) !important;
+  height: max(100vw, 100vh) !important;
   image-rendering: pixelated;
 }
 .root {

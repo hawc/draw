@@ -1,8 +1,9 @@
-const fs = require('fs');
-const path = require('path');
-const express = require('express');
+import fs from 'fs';
+import path from 'path';
+import express from 'express';
+import { ExpressPeerServer } from 'peer';
+
 const app = express();
-const { ExpressPeerServer } = require('peer');
 
 const server = app.listen(9001);
 

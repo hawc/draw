@@ -6,10 +6,8 @@ interface ShaderUniforms {
   [key: string]: ShaderUniform;
 }
 
-interface Shader {
+export interface Shader {
   uniforms: ShaderUniforms;
   vertexShader: string;
   fragmentShader: string;
 }
-
-export { Shader };

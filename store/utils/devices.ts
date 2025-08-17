@@ -1,4 +1,4 @@
-import { DeviceList } from '~/interfaces/Controller';
+import type { DeviceList } from '~/interfaces/Controller';
 
 // useChannel:
 // MIDI data is basically an array of three values ([1,1,1]) - channel, pitch and velocity. Depending on

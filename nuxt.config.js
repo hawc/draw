@@ -1,4 +1,6 @@
-export default {
+import { defineNuxtConfig } from 'nuxt/config';
+
+export default defineNuxtConfig({
   // Global page headers: https://go.nuxtjs.dev/config-head
   head: {
     title: 'draw',
@@ -16,7 +18,7 @@ export default {
 
   ssr: false,
 
-  css: ['~/public/style.css'],
+  css: ['~/public/fonts/inter/inter.css', '~/public/style.css'],
 
   plugins: [{ src: '~/plugins/default.ts' }],
 
@@ -26,28 +28,22 @@ export default {
 
   components: true,
 
-  buildModules: [
-    // https://go.nuxtjs.dev/typescript
-    '@nuxt/typescript-build',
-  ],
+  modules: ['@pinia/nuxt'],
 
   build: {
     optimization: {
       minimize: false, // disable all minimizers for build time reduction on digital ocean
     },
-    extend(config) {
-      config.module.rules.push({
-        test: /\.(frag|vert|glsl)$/,
-        use: 'raw-loader',
-      });
-    },
   },
 
-  typescript: {
-    typeCheck: {
-      eslint: {
-        files: './**/*.{ts,js,vue}',
-      },
+  compilerOptions: {
+    baseUrl: '.',
+    paths: {
+      '#app': ['.nuxt/types/app'], // Nuxt internals
+      '@/*': ['src/*'],
+      '~/*': ['src/*'],
     },
+    types: ['node', 'vue'],
   },
-};
+  include: ['src/**/*.ts', 'src/**/*.vue', '.nuxt/**/*.ts'],
+});
