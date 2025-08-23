@@ -1,4 +1,6 @@
-const translations = {
+type Translations = {[key: string]: string};
+
+const translations: Translations = {
   useExternal: 'Use External Controller',
   useAudio: 'Use Audio Input',
   totalRows: 'Total Rows',
@@ -15,8 +17,6 @@ const translations = {
   smudge: 'Smudge',
 };
 
-function getTranslation(text: string): string {
+export function getTranslation(text: string): string {
   return translations[text] ?? text;
 }
-
-export { getTranslation };
