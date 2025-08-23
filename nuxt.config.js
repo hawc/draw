@@ -16,15 +16,26 @@ export default defineNuxtConfig({
     link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
   },
 
+  nitro: {
+    devProxy: {
+      '/peer': {
+        target: 'http://localhost:9001',
+        changeOrigin: true,
+        ws: true, // WebSocket proxy in dev
+      },
+    },
+    routeRules: {
+      '/peer/**': {
+        proxy: 'http://localhost:9001/peer/**',
+      },
+    },
+  },
+
   ssr: false,
 
   css: ['~/public/fonts/inter/inter.css', '~/public/style.css'],
 
   plugins: [{ src: '~/plugins/default.ts' }],
-
-  serverMiddleware: {
-    '/peer': '~/server/peerServer',
-  },
 
   components: true,
 
