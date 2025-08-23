@@ -1,18 +1,17 @@
 <template>
   <div class="sender">
     <Sender
-      v-if="defaults && mounted"
-      :controllers="defaults"
+      v-if="mounted"
       is-external
     />
   </div>
 </template>
 
 <script lang="ts">
+import Sender from '@/components/Sender.vue';
 import { useRoute } from 'nuxt/app';
 import { mapStores } from 'pinia';
 import { defineComponent } from 'vue';
-import Sender from '@/components/Sender.vue';
 import { useAppStore } from '~/stores/app';
 
 const route = useRoute();
@@ -24,7 +23,6 @@ export default defineComponent({
   },
   data() {
     return {
-      defaults: null,
       mounted: false,
     };
   },
@@ -35,10 +33,10 @@ export default defineComponent({
     },
   },
   async beforeMount() {
-    this.defaults = await import(`~/assets/${this.slug}/defaults.ts`).then(
+    const defaults = await import(`~/assets/${this.slug}/defaults.ts`).then(
       (defaultsImport) => defaultsImport.defaults,
     );
-    this.appStore.POPULATE_STORE(this.appStore.defaults);
+    this.appStore.POPULATE_STORE(defaults);
     this.mounted = true;
   },
 });
