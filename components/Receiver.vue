@@ -89,3 +89,9 @@ export default defineComponent({
   },
 });
 </script>
+
+<style scoped>
+.checkboxLabel {
+  display: block;
+}
+</style>

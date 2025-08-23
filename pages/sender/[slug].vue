@@ -8,10 +8,10 @@
 </template>
 
 <script lang="ts">
-import Sender from '@/components/Sender.vue';
 import { useRoute } from 'nuxt/app';
 import { mapStores } from 'pinia';
 import { defineComponent } from 'vue';
+import Sender from '@/components/Sender.vue';
 import { useAppStore } from '~/stores/app';
 
 const route = useRoute();

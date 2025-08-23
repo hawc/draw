@@ -17,10 +17,12 @@
     </p>
     <p>Here you can have a look:</p>
     <ul class="content-list">
-      <li><a
+      <li>
+        <a
           href="/ink"
           target="_blank"
-        >Ink</a>: Digital text thrasher (CSS & SVG)</li>
+        >Ink</a>: Digital text thrasher (CSS & SVG)
+      </li>
       <li>
         <a
           href="/remote-sky"
@@ -41,10 +43,12 @@
           target="_blank"
         >Object</a>: Shiny pyramid stuff (Three.js)
       </li>
-      <li><a
+      <li>
+        <a
           href="/wave"
           target="_blank"
-        >Wave</a>: Many lines form a wave (Three.js)</li>
+        >Wave</a>: Many lines form a wave (Three.js)
+      </li>
     </ul>
     <p>
       You can find the repo for this project on

@@ -46,9 +46,9 @@
             :key="controllerKey"
             class="row"
           >
-            <label :for="controllerKey.toString()">{{
-              getTranslation(controllerKey.toString())
-            }}</label>
+            <label :for="controllerKey.toString()">
+              {{ getTranslation(controllerKey.toString()) }}
+            </label>
             <input
               :id="controllerKey.toString()"
               v-model.number="controlSettings[controllerKey]"
@@ -111,12 +111,6 @@ export default defineComponent({
         if (this.useExternal) {
           (this.$refs.controller as typeof PeerController)?.sendMessage({ settings });
         }
-      },
-    },
-    settings: {
-      deep: true,
-      handler(settings: ControllerData): void {
-        this.controlSettings = { ...settings };
       },
     },
   },
@@ -288,7 +282,7 @@ button[disabled],
 }
 
 .controls label.checkboxLabel input:checked::after {
-  content: '';
+  content: "";
   display: block;
   position: absolute;
   top: 3px;
@@ -309,7 +303,7 @@ button[disabled],
   border-radius: 5px;
 }
 
-.controls input[type='range'] {
+.controls input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   align-self: center;
@@ -318,7 +312,7 @@ button[disabled],
   background: #ffffff;
 }
 
-.controls input[type='range']::-webkit-slider-thumb {
+.controls input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   height: 16px;
@@ -326,7 +320,7 @@ button[disabled],
   background: #fff;
 }
 
-.controls input[type='range']::-moz-range-thumb {
+.controls input[type="range"]::-moz-range-thumb {
   appearance: none;
   height: 16px;
   width: 16px;
