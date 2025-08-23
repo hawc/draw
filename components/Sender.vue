@@ -113,6 +113,12 @@ export default defineComponent({
         }
       },
     },
+    'appStore.settings': {
+      deep: true,
+      handler(settings: ControllerData): void {
+        this.controlSettings = settings;
+      },
+    },
   },
   mounted() {
     if (process.client) {
