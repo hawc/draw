@@ -9,13 +9,13 @@
 </template>
 
 <script lang="ts">
+import frag from '@/assets/remote-sky/threshold.frag?raw';
+import vert from '@/assets/remote-sky/threshold.vert?raw';
 import colormap from 'colormap';
 import colorscale from 'colormap/colorScale';
 import p5 from 'p5';
 import { mapStores } from 'pinia';
 import { defineComponent } from 'vue';
-import vert from '@/assets/remote-sky/threshold.vert?raw';
-import frag from '@/assets/remote-sky/threshold.frag?raw';
 import { textures } from '~/assets/remote-sky/defaults';
 import { useAppStore } from '~/stores/app';
 import { shadeHexColor } from '~/utils/shadeHexColor';
@@ -24,8 +24,6 @@ const textureModules = import.meta.glob('~/assets/textures/*', { eager: true });
 
 let back: p5 | null = null;
 let front: p5 | null = null;
-
-const modelTypes = ['box', 'sphere', 'torus'] as const;
 
 export default defineComponent({
   data() {
@@ -37,7 +35,6 @@ export default defineComponent({
       shades: 40,
       color1: '#000000',
       color2: '#000000',
-      color3: '#000000',
     };
   },
   computed: {
@@ -60,7 +57,7 @@ export default defineComponent({
     },
   },
   watch: {
-    'appStore.settings.colorName'(value: string) {
+    'appStore.settings.colorScheme'(value: string) {
       // This is not the name of the color, but the index inside colorScale
       if (value !== null) {
         this.getColorMap(Number(value));
@@ -68,12 +65,12 @@ export default defineComponent({
     },
     'appStore.settings.colorPadding'(value: string) {
       if (value !== null) {
-        this.getColorMap(Number(this.appStore.settings?.colorName));
+        this.getColorMap(Number(this.appStore.settings?.colorScheme));
       }
     },
   },
   mounted() {
-    this.getColorMap(Number(this.appStore.settings?.colorName));
+    this.getColorMap(Number(this.appStore.settings?.colorScheme));
     this.initP5();
 
     document.addEventListener('keyup', (event: KeyboardEvent) => {
@@ -102,10 +99,8 @@ export default defineComponent({
       });
       const color1 = colors[this.appStore.settings.colorPadding ?? 0];
       const color2 = colors[(colors.length - (colors.length % 2)) / 2];
-      const color3 =
-        colors[colors.length - 1 - (this.appStore.settings.colorPadding ?? 0)];
 
-      if (!color1 || !color2 || !color3) {
+      if (!color1 || !color2) {
         console.error('Color not defined.');
 
         return;
@@ -113,7 +108,6 @@ export default defineComponent({
 
       this.color1 = color1;
       this.color2 = color2;
-      this.color3 = color3;
     },
     hexToRgb(hex: string) {
       const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
@@ -137,7 +131,6 @@ export default defineComponent({
     },
     initP5() {
       let loadedRingsTexture: p5.Image;
-      let loadedRingsTexture2: p5.Image;
 
       const loadedTextures: p5.Image[] = [];
 
@@ -166,7 +159,7 @@ export default defineComponent({
           backgroundGraphic.clear();
           p.pixelDensity(this.pixelDensity);
           const diameter =
-            2 + 1.6 * ((this.appStore.settings?.globeDiameter ?? 0) / 170 - 0.5);
+            2 + 1.6 * ((this.appStore.settings?.diameter ?? 0) / 170 - 0.5);
           backgroundGraphic.image(
             loadedBgTexture,
             -400 * diameter,
@@ -176,7 +169,6 @@ export default defineComponent({
           );
           bgShader.setUniform('color1', this.hexToRgb(shadeHexColor(this.color1, 0.7)));
           bgShader.setUniform('color2', this.hexToRgb('#00000f'));
-          bgShader.setUniform('color3', this.hexToRgb(shadeHexColor(this.color2, 0.7)));
           bgShader.setUniform('tex0', backgroundGraphic);
           p.rect(0, 0, p.width, p.height);
         };
@@ -196,9 +188,6 @@ export default defineComponent({
 
           const ringsUrl = (textureModules['/assets/textures/2d2.png'] as any).default;
           loadedRingsTexture = p.loadImage(ringsUrl);
-
-          const ringsUrl2 = (textureModules['/assets/textures/2d-donut.png'] as any).default;
-          loadedRingsTexture2 = p.loadImage(ringsUrl2);
 
           p.frameRate(30);
           const frontCanvas = p.createCanvas(800, 800, p.WEBGL);
@@ -220,7 +209,7 @@ export default defineComponent({
             return;
           }
 
-          const texture = loadedTextures[this.appStore.settings.globeTexture ?? 0];
+          const texture = loadedTextures[this.appStore.settings.texture ?? 0];
 
           if (!texture) {
             return;
@@ -232,9 +221,6 @@ export default defineComponent({
             (this.appStore.settings.rotationSpeed ?? 0) *
             this.appStore.stopMultiplicator;
 
-          const modelTypeName =
-            modelTypes[this.appStore.settings.modelType ?? 0] ?? 'sphere';
-
           planetGraphic.clear();
 
           p.pixelDensity(this.pixelDensity);
@@ -243,7 +229,7 @@ export default defineComponent({
           planetGraphic.noStroke();
           planetGraphic.fill(p.color(176, 176, 176));
           planetGraphic.texture(
-            modelTypeName !== 'sphere' ? loadedRingsTexture2 : loadedRingsTexture,
+            loadedRingsTexture,
           );
 
           planetGraphic.push();
@@ -253,15 +239,11 @@ export default defineComponent({
           planetGraphic.rotateY(frame * 2);
 
           planetGraphic.push();
-          const globeDiameter = this.appStore.settings.globeDiameter ?? 0;
+          const diameter = this.appStore.settings.diameter ?? 0;
 
           planetGraphic.texture(texture);
 
-          if (modelTypeName === 'box') {
-            planetGraphic[modelTypeName](globeDiameter + 20);
-          } else {
-            planetGraphic[modelTypeName]?.(globeDiameter, 24, 24);
-          }
+          planetGraphic.sphere(diameter, 24, 24);
 
           planetGraphic.pop();
 
@@ -270,18 +252,9 @@ export default defineComponent({
           planetGraphic.rotateY(0);
           planetGraphic.rotateZ(0);
           planetGraphic.rotateX(Math.PI / 2);
-          let torusDetailY = 2;
+          const torusDetailY = 2;
 
-          switch (modelTypeName) {
-            case 'torus':
-              torusDetailY = 24;
-              break;
-            case 'box':
-              torusDetailY = 4;
-              break;
-          }
-
-          const torusCount = this.appStore.settings.ringsCount ?? 1;
+          const torusCount = this.appStore.settings.rings ?? 1;
           const ringsDiameter = this.appStore.settings.ringsDiameter ?? 0;
           const ringsDistance = (this.appStore.settings.ringsDistance ?? 1) * 100;
           let ringBefore = 0;
@@ -289,7 +262,7 @@ export default defineComponent({
 
           if (torusCount >= 1) {
             planetGraphic.push();
-            ringBefore = ringsDistance + globeDiameter + 30;
+            ringBefore = ringsDistance + diameter + 30;
             planetGraphic.rotateX(tilt * -1);
             planetGraphic.torus(ringBefore, 4 + ringsDiameter, 48, torusDetailY);
             planetGraphic.pop();
@@ -322,13 +295,12 @@ export default defineComponent({
           planetGraphic.pop();
 
           const threshold = parseFloat(String(this.appStore.settings.contrast) ?? 0);
-          p.shader(frontShader);
-          frontShader.setUniform('tex0', planetGraphic);
 
+          p.shader(frontShader);
+
+          frontShader.setUniform('tex0', planetGraphic);
           frontShader.setUniform('color1', this.hexToRgb(this.color1));
           frontShader.setUniform('color2', this.hexToRgb(this.color2));
-          frontShader.setUniform('color3', this.hexToRgb(this.color3));
-
           frontShader.setUniform('thresholdValue', threshold);
 
           p.rect(0, 0, p.width, p.height);

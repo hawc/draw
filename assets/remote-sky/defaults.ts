@@ -1,18 +1,17 @@
 import colorscale from 'colormap/colorScale';
 import type { ControllerSettings } from '~/interfaces/Controller';
 const colors = Object.keys(colorscale);
-const shades = 40;
 
 const textures: string[] = ['mercury', 'venus', 'earth', 'moon', 'mars'];
 
 const defaults: ControllerSettings = {
-  globeDiameter: {
+  diameter: {
     min: 1,
     max: 170,
     step: 1,
     default: 20,
   },
-  ringsCount: {
+  rings: {
     min: 0,
     max: 4,
     step: 1,
@@ -48,17 +47,11 @@ const defaults: ControllerSettings = {
     step: 0.1,
     default: 2,
   },
-  colorName: {
+  colorScheme: {
     min: 0,
     max: colors.length - 1,
     step: 1,
     default: 14,
-  },
-  colorPadding: {
-    min: 0,
-    max: shades - (shades % 2) - 1,
-    step: 1,
-    default: 0,
   },
   contrast: {
     min: 0,
@@ -66,15 +59,9 @@ const defaults: ControllerSettings = {
     step: 0.01,
     default: 0.35,
   },
-  globeTexture: {
+  texture: {
     min: 0,
     max: textures.length - 1,
-    step: 1,
-    default: 1,
-  },
-  modelType: {
-    min: 0,
-    max: 2,
     step: 1,
     default: 1,
   },

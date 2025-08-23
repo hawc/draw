@@ -8,12 +8,7 @@ uniform sampler2D tex0;
 uniform float thresholdValue;
 uniform vec3 color1;
 uniform vec3 color2;
-uniform vec3 color3;
 uniform float monotone;
-// unused, for passing in-between color. 
-// uniform float useColor3;
-float useColor3 = 0.0; // default value to interpolate third color.
-
 // this is a common glsl function of unknown origin to convert rgb colors to luminance
 // it performs a dot product of the input color against some known values that account for our eyes perception of brighness
 // i pulled this one from here https://github.com/hughsk/glsl-luma/blob/master/index.glsl
@@ -22,7 +17,6 @@ float luma(vec3 color) {
 }
 
 void main() {
-
   vec2 uv = vTexCoord;
   // the texture is loaded upside down and backwards by default so lets flip it
   uv = 1.0 - uv;
@@ -43,13 +37,7 @@ void main() {
   float thresh = smoothstep(thresholdValue, 1.0 - thresholdValue, gray);
 
   // output the threshold value in all three rgb color channels
-
-  vec3 color3computed;
-  if (useColor3 < 0.5) {
-    color3computed = mix(color1, color2, 0.5);
-  } else {
-    color3computed = color3;
-  }
+  vec3 color3computed = mix(color1, color2, 0.5);
   
   if(thresh == fullcolor) {
     gl_FragColor = vec4(color1, alpha);
