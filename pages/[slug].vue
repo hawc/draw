@@ -24,7 +24,6 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue';
-import MicrophoneInput from '@/components/MicrophoneInput.vue';
 import Receiver from '@/components/Receiver.vue';
 const route = useRoute();
 const modules = import.meta.glob('@/components/**/Renderer.vue');
@@ -32,7 +31,6 @@ const modules = import.meta.glob('@/components/**/Renderer.vue');
 export default defineComponent({
   name: 'IndexPage',
   components: {
-    MicrophoneInput,
     Receiver,
   },
   data() {
