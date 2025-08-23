@@ -22,8 +22,8 @@ export default defineComponent({
     drawVisual: number | null;
     bufferLength: number | null;
     dataArray: Uint8Array | null;
-    WIDTH: number;
-    HEIGHT: number;
+    width: number;
+    height: number;
     stream: MediaStream | null;
   } {
     return {
@@ -34,8 +34,8 @@ export default defineComponent({
       drawVisual: null,
       bufferLength: null,
       dataArray: null,
-      WIDTH: 0,
-      HEIGHT: 0,
+      width: 0,
+      height: 0,
       stream: null,
     };
   },
@@ -45,7 +45,7 @@ export default defineComponent({
   mounted() {
     this.initAudioInput();
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.stream?.getTracks().forEach((track) => {
       track.stop();
     });
@@ -55,32 +55,51 @@ export default defineComponent({
       if (!this.analyser) {
         return;
       }
+
       this.analyser.fftSize = 32;
       this.bufferLength = this.analyser?.frequencyBinCount;
       this.dataArray = new Uint8Array(this.bufferLength);
-      if (this.isDev && this.canvas && this.canvasCtx) {
-        this.WIDTH = this.canvas.width;
-        this.HEIGHT = this.canvas.height;
 
-        this.canvasCtx.clearRect(0, 0, this.WIDTH, this.HEIGHT);
+      if (this.isDev) {
+        this.prepareCanvas();
       }
-      this.drawBars();
+
+      this.draw();
     },
-    drawBars(): void {
-      if (!this.analyser || !this.canvasCtx || !this.dataArray || !this.bufferLength) {
+    draw(): void {
+      if (!this.analyser || !this.dataArray) {
         return;
       }
-      this.drawVisual = requestAnimationFrame(this.drawBars);
 
       this.analyser.getByteFrequencyData(this.dataArray);
+      this.drawVisual = requestAnimationFrame(this.draw);
 
-      const barWidth = this.WIDTH / this.bufferLength;
+      if (this.isDev) {
+        this.drawBars();
+      }
+
+      this.applySettings();
+    },
+    prepareCanvas(): void {
+      if (this.canvas && this.canvasCtx) {
+        this.width = this.canvas.width;
+        this.height = this.canvas.height;
+
+        this.canvasCtx.clearRect(0, 0, this.width, this.height);
+      }
+    },
+    drawBars(): void {
+      if (!this.canvasCtx || !this.dataArray || !this.bufferLength) {
+        return;
+      }
+
+      const barWidth = this.width / this.bufferLength;
       let barHeight: number;
       let x = 0;
 
       if (this.isDev) {
         this.canvasCtx.fillStyle = 'rgb(0, 0, 0)';
-        this.canvasCtx.fillRect(0, 0, this.WIDTH, this.HEIGHT);
+        this.canvasCtx.fillRect(0, 0, this.width, this.height);
       }
       for (let i = 0; i < this.bufferLength; i++) {
         barHeight = this.dataArray[i]!;
@@ -89,32 +108,43 @@ export default defineComponent({
           this.canvasCtx.fillStyle = 'rgb(' + (barHeight + 100) + ', 50, 50)';
           this.canvasCtx.fillRect(
             x,
-            this.HEIGHT - barHeight / 2,
+            this.height - barHeight / 2,
             barWidth,
             barHeight / 2,
           );
         }
 
         x += barWidth + 1;
+      }
+    },
+    applySettings(): void {
+      if (!this.dataArray || !this.bufferLength) {
+        return;
+      }
+
+      let value: number;
+
+      for (let i = 0; i < this.bufferLength; i++) {
+        value = this.dataArray[i]!;
 
         const payload = {
           commitData: {},
           key: i,
-          value: Math.floor(barHeight / 2),
+          value: Math.floor(value / 2),
         };
-        if (barHeight > 0) {
+
+        if (value > 0) {
           this.appStore.FIRE_EVENT(payload);
         }
       }
     },
     initAudioInput(): void {
       const audioCtx = new window.AudioContext();
-      let source;
 
       this.analyser = audioCtx.createAnalyser();
       this.analyser.minDecibels = -90;
       this.analyser.maxDecibels = -10;
-      this.analyser.smoothingTimeConstant = 0.85;
+      this.analyser.smoothingTimeConstant = 0.87;
 
       this.canvas = this.$refs.visualizer as HTMLCanvasElement;
       this.canvasCtx = this.canvas.getContext('2d');
@@ -128,7 +158,7 @@ export default defineComponent({
             }
 
             this.stream = stream;
-            source = audioCtx.createMediaStreamSource(stream);
+            const source = audioCtx.createMediaStreamSource(stream);
             source.connect(this.analyser);
             this.visualize();
           })
@@ -148,9 +178,9 @@ export default defineComponent({
   position: absolute;
   bottom: 0;
   left: 0;
-  top: auto !important;
-  width: 150px !important;
-  height: 150px !important;
-  transform: none !important;
+  top: auto;
+  width: 150px;
+  height: 150px;
+  transform: none;
 }
 </style>
