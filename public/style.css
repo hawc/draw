@@ -15,7 +15,7 @@ body {
 }
 body {
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   position: relative;
   font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   text-align: center;
@@ -112,8 +112,8 @@ canvas {
 }
 body > canvas,
 .skyCanvas {
-  width: max(100vw, 100vh) !important;
-  height: max(100vw, 100vh) !important;
+  width: max(100vw, 100dvh) !important;
+  height: max(100vw, 100dvh) !important;
   image-rendering: pixelated;
 }
 .root {
@@ -125,7 +125,7 @@ body > canvas,
 }
 .renderer {
   position: relative;
-  height: 100vh;
+  height: 100dvh;
 }
 .renderer:has(.overlay--grain) {
   filter: brightness(105%) grayscale(100%) contrast(5000%);
@@ -133,7 +133,7 @@ body > canvas,
 .overlay {
   position: absolute;
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);

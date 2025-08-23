@@ -93,5 +93,7 @@ export default defineComponent({
 <style scoped>
 .checkboxLabel {
   display: block;
+  font-size: 16px;
+  margin-bottom: 8px;
 }
 </style>

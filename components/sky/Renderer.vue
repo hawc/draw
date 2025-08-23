@@ -154,7 +154,7 @@ export default defineComponent({
 <style scoped>
 .renderer {
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
 }
 
 .main {
